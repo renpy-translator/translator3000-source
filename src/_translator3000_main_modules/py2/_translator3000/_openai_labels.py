@@ -247,6 +247,12 @@ VIETNAMESE = {
     'Экспортировано %d строк: %s': 'Đã xuất %d dòng: %s',
 }
 
+def interface_language():
+    store = sys.modules.get('store')
+    translator = getattr(store, 'translator3000', None)
+    gui = getattr(translator, '_gui', None)
+    return getattr(gui, 'gui_language', None)
+
 def translate(text):
     store = sys.modules.get('store')
     translator = getattr(store, 'translator3000', None)

@@ -17,7 +17,7 @@ import subprocess
 import tempfile
 import threading
 import time
-from .._openai_labels import translate as ui_translate
+from .._openai_labels import translate as ui_translate, interface_language
 try:
     from urllib.request import Request, urlopen
     from urllib.error import HTTPError, URLError
@@ -247,7 +247,8 @@ class Settings(object):
         def work():
             try:
                 model = selected_model(spec[0])
-                result = translate_text('Hello, [player]!', 'ru', 'en', spec[0], model)
+                sample, dest, src = connection_sample()
+                result = translate_text(sample, dest, src, spec[0], model, update_status=False)
                 self.status = 'Связь работает: ' + result
             except TranslationError as ex:
                 self.status = text_type(ex)
@@ -753,7 +754,17 @@ def parse_rows(response):
     return rows
 
 
-def translate_text(text, dest, src, backend, model, cancel=None, context_before=None):
+def connection_sample():
+    # The probe used to always translate into Russian, so the status line
+    # showed Russian while the check ran and after it finished.
+    language = interface_language()
+    if language == 'vietnamese':
+        return 'Hello, [player]!', 'vi', 'en'
+    if language in ('english', 'en'):
+        return 'Привет, [player]!', 'en', 'ru'
+    return 'Hello, [player]!', 'ru', 'en'
+
+def translate_text(text, dest, src, backend, model, cancel=None, context_before=None, update_status=True):
     cancel = cancel or threading.Event()
     if backend not in ('api', 'codex') or model not in MODELS:
         raise TranslationError('Неизвестное подключение или модель OpenAI.')
@@ -782,9 +793,10 @@ def translate_text(text, dest, src, backend, model, cancel=None, context_before=
                    'lines': [{'id': index, 'text': protected[index][0]}
                              for index, line in packet]}
         prompt = json.dumps(payload, ensure_ascii=False)
-        settings.status = 'Перевод строк %d–%d из %d; %s, %s.' % (
-            start + 1, end, len(originals), model_label(model, backend),
-            EFFORT_LABELS[getattr(settings, backend + '_effort')])
+        if update_status:
+            settings.status = 'Перевод строк %d–%d из %d; %s, %s.' % (
+                start + 1, end, len(originals), model_label(model, backend),
+                ui_translate(EFFORT_LABELS[getattr(settings, backend + '_effort')]))
         try:
             response = (api_response if backend == 'api' else codex_response)(prompt, model, cancel)
             if cancel.is_set():
@@ -854,6 +866,7 @@ def translate_text(text, dest, src, backend, model, cancel=None, context_before=
         'elapsed_ms': int((time.time() - started) * 1000),
         'output_chars': sum(len(translated[index]) for index in translated),
         'output': '\n\n\n'.join(translated[index] for index in range(len(originals)))})
-    settings.status = 'Готово: %d строк, включая последнюю. Теги и переменные проверены.' % len(originals)
+    if update_status:
+        settings.status = 'Готово: %d строк, включая последнюю. Теги и переменные проверены.' % len(originals)
     return '\n\n\n'.join(translated[index] for index in range(len(originals)))
 

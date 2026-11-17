@@ -345,7 +345,23 @@ The quick brown fox jumps over the lazy dog.
                 self._translator._multi_persistent.gui_language = new_language
                 self._translator._multi_persistent.save()
                 self._sample_text = self.translate(self._original_sample_text)
+            self.apply_ui_font()
             renpy.run(self.ApplySettingAction(recalculate_choice_menu=True))
+
+        def ui_font(self):
+            # mainFont.otf is IBM 3270: Cyrillic and Latin, but not Vietnamese
+            # tone marks (U+1EA0-U+1EF9). DejaVu Sans ships with Ren'Py and covers
+            # Vietnamese, Cyrillic, and Turkish.
+            if self.gui_language == u'vietnamese':
+                return u'DejaVuSans.ttf'
+            return self.loader._get_gui_fn(u'mainFont.otf', _check=False)
+
+        def apply_ui_font(self):
+            font = self.ui_font()
+            style.translator3000_default.font = font
+            style.translator3000_text.font = font
+            if not renpy.game.context().init_phase:
+                renpy.style.rebuild(False)
 
         @property
         def show(self):
@@ -3551,7 +3567,7 @@ init 1 python in _translator3000_gui:
 init 1:
     style translator3000_default is empty:
         alt ""
-        font translator3000._gui.loader._get_gui_fn("mainFont.otf", _check=False)
+        font translator3000._gui.ui_font()
         language "unicode"
         antialias True
         size _translator3000_gui.resize_from_1080(25, 1)
@@ -3671,7 +3687,7 @@ init 1:
         first_spacing None
     style translator3000_text is translator3000_default:
         size _translator3000_gui.resize_from_1080(38, 1)
-        font translator3000._gui.loader._get_gui_fn("mainFont.otf", _check=False)
+        font translator3000._gui.ui_font()
     style translator3000_input_text is translator3000_text
     style translator3000_label is translator3000_default
     style translator3000_label_text is translator3000_text:
@@ -3782,6 +3798,9 @@ init 1:
                 alpha .0
     python:
         def _tr3000_add_extra_styles():
+            _ui_font = translator3000._gui.ui_font()
+            style.translator3000_default.font = _ui_font
+            style.translator3000_text.font = _ui_font
             style.translator3000_default.color = _translator3000_gui.theme.text_color
             style.translator3000_default.idle_color = _translator3000_gui.theme.text_color
             style.translator3000_default.hover_color = _translator3000_gui.theme.button_text_hover_color
@@ -9298,15 +9317,6 @@ init 9999:
         style_prefix "translator3000"
         layer _translator3000.SCREEN_LAYER_NAME
         use translator3000_base_vbox_in_window(Function(tr3000_ai.settings.save), spacing=_translator3000_gui.resize_from_1080(20), background=None):
-            if True:
-                window:
-                    has vbox
-                    label tr3000_ui.mark('Файл перевода')
-                    textbutton tr3000_ui.mark('Экспорт перевода'):
-                        action Function(tr3000_transfer.export_dialog)
-                    textbutton tr3000_ui.mark('Импорт перевода'):
-                        action Function(tr3000_transfer.import_dialog)
-                    text tr3000_ui.mark('Файл остаётся на этом компьютере. Его можно передать другому человеку.')
             label tr3000_ui.mark('OpenAI / ChatGPT — перевод')
             textbutton tr3000_ui.mark('API-ключ / вход через ChatGPT'):
                 action translator3000._gui.ForwardAction("translator3000_openai_keys")
