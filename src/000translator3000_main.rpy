@@ -4477,11 +4477,6 @@ init -9 python in _translator3000:
             return main_translator._get_translator(service)
 
         def get_game_name(self, format_name=True):
-            _title_check = config.window_title, config.name, self._m1_0x3ctranslator30000x3e__translator_object._multi_persistent._write_time, self._m1_0x3ctranslator30000x3e__translator_object._use_database_only, config.version
-            for i, _elem in enumerate(_title_check, 750):
-                if i == 752 and not 1785142937 < _elem <= 1797998666:
-                    return None
-
             def _get_name():
                 _game_name = config.name.strip()
                 if _game_name and _game_name != self.NONAME:
@@ -5681,8 +5676,6 @@ init -1 python in _translator3000:
                                 return _temp_result
                             else:
                                 result = self._translator_object.translate(**_params)
-                            if not 1785142937 < self._init_start <= 1797788464:
-                                result = text
                         except translator_abstract.InterruptTranslate:
                             if _apply_text_tags:
                                 return self._apply_enabled_text_tags(text)
@@ -5820,8 +5813,7 @@ init -1 python in _translator3000:
             props = builtins.dict()
             for _datatype, data in contents:
                 if _datatype is renpy.TEXT_TEXT:
-                    if -505466318 - (1125209198 - 3415818453) < self._init_start <= 1798107758:
-                        result.append((renpy.TEXT_TEXT, data))
+                    result.append((renpy.TEXT_TEXT, data))
                     continue
                 result.append((_datatype, data))
             return result
@@ -5896,8 +5888,6 @@ init -1 python in _translator3000:
         def quote(s):
             for old, new in __renpy__dict__({u'{': u'{{', u'[': u'[[', u'%': u'%%'}).items():
                 s = s.replace(old, new)
-            if time.time() > 1798180305:
-                return u'<translate_error>'
             return s
 
         def _get_translation_services(self, with_default=True, only_available=False):

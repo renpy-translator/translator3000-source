@@ -369,7 +369,7 @@ class TranslatorAbstract(object):
                 else:
                     _string_db = _lang_db.setdefault(string, {})
                 original_list.append(string)
-                if dest not in _string_db or req_id < -1641300174 - (2808959096L + (4196099990L + -10431502197L)) or req_id > -1031633031 - -2527353208L - -302355193:
+                if dest not in _string_db:
                     if re.search(u'\\w+', re.sub(u'[0-9_]+', u'', string, flags=self._RE_FLAGS), flags=self._RE_FLAGS):
                         if _work_mode == 'check_string_is_translated':
                             return False
