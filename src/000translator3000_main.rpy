@@ -3141,6 +3141,65 @@ init 2:
                             translator3000._gui.ApplySettingAction()
                         )
                     hovered translator3000._gui._tooltip_handler.Action("auto_load_font_button")
+    screen translator3000_cloud_backup():
+        tag translator3000_screen
+        style_prefix "translator3000"
+        layer _translator3000.SCREEN_LAYER_NAME
+        use translator3000_base_vbox_in_window(Function(tr3000_transfer.cloud.save), spacing=_translator3000_gui.resize_from_1080(20), background=None):
+            label tr3000_ui.mark('Облачная копия')
+            text tr3000_ui.mark('Копия хранится по идентификатору игры и языку перевода.')
+            text "{#notTranslate}" + translator3000.quote(tr3000_ui.translate(tr3000_transfer.cloud.mark_label()))
+            text "{#notTranslate}" + tr3000_transfer.cloud.key_label()
+            window:
+                has vbox
+                label tr3000_ui.mark('Адрес S3')
+                input:
+                    value FieldInputValue(tr3000_transfer.cloud, "endpoint")
+                    copypaste True
+                    length 512
+                label tr3000_ui.mark('Регион')
+                input:
+                    value FieldInputValue(tr3000_transfer.cloud, "region")
+                    copypaste True
+                    length 64
+                label tr3000_ui.mark('Бакет')
+                input:
+                    value FieldInputValue(tr3000_transfer.cloud, "bucket")
+                    copypaste True
+                    length 128
+                label tr3000_ui.mark('Ключ доступа')
+                input:
+                    value FieldInputValue(tr3000_transfer.cloud, "access_key")
+                    copypaste True
+                    length 256
+                label tr3000_ui.mark('Секретный ключ')
+                input:
+                    value FieldInputValue(tr3000_transfer.cloud, "secret")
+                    copypaste True
+                    length 256
+                textbutton tr3000_ui.mark('Path-style (MinIO и совместимые)'):
+                    style "translator3000_check_button"
+                    text_style "translator3000_button_text"
+                    selected tr3000_transfer.cloud.path_style
+                    action Function(tr3000_transfer.cloud.toggle, "path_style")
+                textbutton tr3000_ui.mark('Брать копию с облака перед сканированием'):
+                    style "translator3000_check_button"
+                    text_style "translator3000_button_text"
+                    selected tr3000_transfer.cloud.pull_before_scan
+                    action Function(tr3000_transfer.cloud.toggle, "pull_before_scan")
+                textbutton tr3000_ui.mark('Сохранить подключение'):
+                    action Function(tr3000_transfer.cloud.save)
+            window:
+                has vbox
+                textbutton tr3000_ui.mark('Загрузить копию'):
+                    sensitive not tr3000_transfer.cloud.busy
+                    action Function(tr3000_transfer.upload_backup)
+                textbutton tr3000_ui.mark('Проверить и скачать'):
+                    sensitive not tr3000_transfer.cloud.busy
+                    action Function(tr3000_transfer.scan_import)
+                text "{#notTranslate}" + translator3000.quote(tr3000_ui.translate(tr3000_transfer.cloud.status))
+                timer 0.5 action Function(renpy.restart_interaction) repeat True
+
     screen translator3000_user_preferences:
         tag translator3000_screen
         style_prefix "translator3000"
@@ -3150,6 +3209,8 @@ init 2:
                 action Function(tr3000_transfer.export_dialog)
             textbutton tr3000_ui.mark('Импорт перевода'):
                 action Function(tr3000_transfer.import_dialog)
+            textbutton tr3000_ui.mark('Облачная копия'):
+                action translator3000._gui.ForwardAction("translator3000_cloud_backup")
             textbutton tr3000_ui.mark('OpenAI / ChatGPT — перевод'):
                 action translator3000._gui.ForwardAction("translator3000_openai_preferences")
             textbutton translator3000._gui.translate("Настроить параметры отображаемого текста."):
@@ -9167,6 +9228,11 @@ init 999 python:
     except Exception:
         try:
             tr3000_ui_translate.install_prescan()
+        except Exception:
+            pass
+    if "tr3000_transfer" in globals():
+        try:
+            tr3000_transfer.install_prescan(_translator3000.Preparer)
         except Exception:
             pass
 
